@@ -16,6 +16,7 @@ from app.config import Database, Settings, get_settings
 from app.errors import AppError, problem
 from app.features import agents, auth, brain, checks, credits, health, messages, passport, teams
 from app.features.auth import TokenVerifier
+from app.features.messages.service import MessageHub
 from app.gateway.base import ChatProvider
 from app.gateway.factory import build_gateway
 from app.log import configure_logging
@@ -46,6 +47,7 @@ def create_app(settings: Settings | None = None,
     app = FastAPI(title="BERSAMA API (spike)", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.verifier = TokenVerifier(settings)
+    app.state.message_hub = MessageHub()
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
 

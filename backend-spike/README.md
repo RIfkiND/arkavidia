@@ -10,7 +10,7 @@ Backend FastAPI + worker AI asinkron di atas satu Postgres (Supabase), mengikuti
 | :--- | :--- | :--- |
 | Skema + RLS (IFC lapis 1) | `supabase/migrations/20261125000000_init.sql` | DBML + perbaikan A1–A7, B, C. Tabel internal tertutup bagi klien |
 | Shim Supabase lokal | `supabase/local/00_supabase_shim.sql` | Role `anon/authenticated/service_role`, `auth.users`, `auth.uid()`. **Jangan** dijalankan di Supabase cloud |
-| API & Fitur Domain | `app/main.py`, `app/features/` | Vertical slice per fitur (`agents`, `brain`, `checks`, `credits`, `health`, `messages`, `passport`, `teams`, `common`). 29 path, error RFC 9457 (`app/errors/`), `x-request-id`, idempotensi. Kontrak: `docs/openapi.json` |
+| API & Fitur Domain | `app/main.py`, `app/features/` | Vertical slice per fitur (`agents`, `brain`, `checks`, `credits`, `health`, `messages`, `passport`, `teams`, `common`). REST + WebSocket chat, error RFC 9457 (`app/errors/`), `x-request-id`, idempotensi. Kontrak: `docs/openapi.json`; chat protocol: `docs/messages.md` |
 | Konfigurasi & DB | `app/config/` | `Settings` (`settings.py`) dan akses Postgres dengan RLS (`db.py`) |
 | Autentikasi | `app/features/auth/` | Supabase OAuth start/callback, JWT verification, profile sync, and `Principal` dependency |
 | Logging | `app/log/` | Konfigurasi `structlog` (`logger.py`) |
