@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Any, cast
 
 import asyncpg
 
@@ -42,17 +42,24 @@ class Database:
 
     @asynccontextmanager
     async def user_tx(self, claims: dict[str, Any]) -> AsyncIterator[asyncpg.Connection]:
-        async with self._require().acquire() as conn, conn.transaction():
-            await conn.execute("select set_config('request.jwt.claims', $1, true)",
-                               json.dumps(claims))
-            await conn.execute("set local role authenticated")
-            yield conn
+        async with self._require().acquire() as acquired_conn:
+            # asyncpg exposes a PoolConnectionProxy here. It implements the
+            # Connection API, but its type is intentionally not a subclass of
+            # asyncpg.Connection in the type stubs.
+            conn = cast(asyncpg.Connection, acquired_conn)
+            async with conn.transaction():
+                await conn.execute("select set_config('request.jwt.claims', $1, true)",
+                                   json.dumps(claims))
+                await conn.execute("set local role authenticated")
+                yield conn
 
     @asynccontextmanager
     async def service_tx(self) -> AsyncIterator[asyncpg.Connection]:
-        async with self._require().acquire() as conn, conn.transaction():
-            await conn.execute("set local role service_role")
-            yield conn
+        async with self._require().acquire() as acquired_conn:
+            conn = cast(asyncpg.Connection, acquired_conn)
+            async with conn.transaction():
+                await conn.execute("set local role service_role")
+                yield conn
 
 
 async def elevate(conn: asyncpg.Connection) -> None:
