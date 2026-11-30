@@ -36,7 +36,7 @@ class AuthRepository:
             display_name[:120],
         )
         if row is None:
-            raise RuntimeError("Profil pengguna tidak dapat disinkronkan")
+            raise RuntimeError("User profile could not be synchronized")
         return UserProfile.model_validate(dict(row))
 
     async def get_profile(self, conn: asyncpg.Connection, user_id: UUID) -> UserProfile | None:

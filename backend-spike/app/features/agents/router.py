@@ -88,7 +88,7 @@ async def post_answer(answer_id: UUID, user: CurrentUser, database: DB) -> dict:
         ans = await conn.fetchrow("select * from agent_answers where id = $1 and user_id = $2",
                                   answer_id, user.user_id)
         if ans is None:
-            raise NotFound("Jawaban tidak ditemukan")
+            raise NotFound("Answer not found")
         decision = policy.authorize_post_to_team(policy.Taint(ans["taint"]))
         if not decision.allowed:
             await elevate(conn)

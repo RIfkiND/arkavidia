@@ -7,7 +7,7 @@ from typing import Any
 
 class AppError(Exception):
     status: int = 500
-    title: str = "Kesalahan internal"
+    title: str = "Internal server error"
     type_: str = "about:blank"
 
     def __init__(self, detail: str | None = None, **extra: Any) -> None:
@@ -17,39 +17,39 @@ class AppError(Exception):
 
 
 class BadRequest(AppError):
-    status, title, type_ = 400, "Permintaan tidak valid", "/problems/bad-request"
+    status, title, type_ = 400, "Invalid request", "/problems/bad-request"
 
 
 class Unauthorized(AppError):
-    status, title, type_ = 401, "Tidak terautentikasi", "/problems/unauthorized"
+    status, title, type_ = 401, "Unauthenticated", "/problems/unauthorized"
 
 
 class InsufficientCredit(AppError):
-    status, title, type_ = 402, "Saldo kredit tidak cukup", "/problems/insufficient-credit"
+    status, title, type_ = 402, "Insufficient credit balance", "/problems/insufficient-credit"
 
 
 class PolicyDenied(AppError):
-    status, title, type_ = 403, "Ditolak policy", "/problems/policy-denied"
+    status, title, type_ = 403, "Policy denied", "/problems/policy-denied"
 
 
 class NotFound(AppError):
-    status, title, type_ = 404, "Tidak ditemukan", "/problems/not-found"
+    status, title, type_ = 404, "Not found", "/problems/not-found"
 
 
 class Conflict(AppError):
-    status, title, type_ = 409, "Konflik state", "/problems/conflict"
+    status, title, type_ = 409, "State conflict", "/problems/conflict"
 
 
 class InvalidAIOutput(AppError):
-    status, title, type_ = 422, "Output AI tidak valid", "/problems/invalid-ai-output"
+    status, title, type_ = 422, "Invalid AI output", "/problems/invalid-ai-output"
 
 
 class QuotaExceeded(AppError):
-    status, title, type_ = 429, "Kuota tim habis", "/problems/quota-exceeded"
+    status, title, type_ = 429, "Team quota exceeded", "/problems/quota-exceeded"
 
 
 class AIUnavailable(AppError):
-    status, title, type_ = 503, "Layanan AI tidak tersedia", "/problems/ai-unavailable"
+    status, title, type_ = 503, "AI service unavailable", "/problems/ai-unavailable"
 
 
 def problem(status: int, title: str, detail: str, type_: str, request_id: str | None,

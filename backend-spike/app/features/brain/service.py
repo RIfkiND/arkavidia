@@ -23,10 +23,10 @@ def validate_content(type_: str, content: dict[str, Any]) -> dict[str, Any]:
         model = DecisionContent.model_validate(content)
         return {**model.model_dump(mode="json", exclude_none=True), **extra}
     if not content.get("title"):
-        raise BadRequest("content.title wajib")
+        raise BadRequest("content.title is required")
     for f in REQUIRED_FIELDS[mt]:
         if not content.get(f):
-            raise BadRequest(f"content.{f} wajib")
+            raise BadRequest(f"content.{f} is required")
     return content
 
 
@@ -49,14 +49,14 @@ async def apply_action(conn: asyncpg.Connection, *, user_id: UUID, item_id: UUID
     # Langkah 1 di bawah RLS: item harus terlihat oleh pengguna.
     item = await conn.fetchrow("select * from memory_items where id = $1 for update", item_id)
     if item is None:
-        raise NotFound("Item tidak ditemukan")
+        raise NotFound("Item not found")
     if item["scope"] != "team":
-        raise Conflict("Hanya item tim (M2) yang melalui propose-confirm")
+        raise Conflict("Only team items (M2) go through propose-confirm")
     team_id = item["team_id"]
 
     if action == "reject":
         if item["status"] != "proposed":
-            raise Conflict(f"Item berstatus {item['status']}, tidak bisa ditolak")
+            raise Conflict(f"Item berstatus {item['status']}, cannot be rejected")
         await conn.execute("update memory_items set status = 'rejected' where id = $1", item_id)
         result_id = item_id
     elif item["status"] == "proposed":
@@ -73,7 +73,7 @@ async def apply_action(conn: asyncpg.Connection, *, user_id: UUID, item_id: UUID
             await _supersede(conn, UUID(str(target)), item_id, team_id)
     elif item["status"] == "confirmed" and action == "edit":
         if not content:
-            raise BadRequest("edit butuh content")
+            raise BadRequest("Edit requires content")
         new_content = validate_content(item["type"], content)
         await elevate(conn)
         result_id = await conn.fetchval(
@@ -97,7 +97,7 @@ async def apply_action(conn: asyncpg.Connection, *, user_id: UUID, item_id: UUID
                where src_item_id = $2 and kind = 'about_kc'""", result_id, item_id)
         await _supersede(conn, item_id, result_id, team_id)
     else:
-        raise Conflict(f"Aksi {action} tidak berlaku untuk status {item['status']}")
+        raise Conflict(f"Action {action} is not valid for status {item['status']}")
 
     await elevate(conn)
     evt = await emit(conn, team_id, f"memory_{action}ed",

@@ -130,10 +130,10 @@ class FakeProvider:
                        payload: dict[str, Any]) -> ProviderResponse:
         self.calls.append((task, payload))
         if task in self.fail_tasks or "*" in self.fail_tasks:
-            raise ProviderError(f"{self.name}: simulasi gagal untuk {task}")
+            raise ProviderError(f"{self.name}: simulation failed for {task}")
         handler = self.handlers.get(task)
         if handler is None:
-            raise ProviderError(f"{self.name}: tidak ada handler untuk {task}")
+            raise ProviderError(f"{self.name}: no handler for {task}")
         self._counter += 1
         result = handler(payload, temperature, self._counter)
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)

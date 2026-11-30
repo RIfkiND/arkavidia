@@ -39,12 +39,12 @@ def authorize_context_item(*, user_id: UUID, team_id: UUID, member_team_ids: Ite
     if item.team_id != team_id:
         return Decision(False, "item dari tim lain")
     if team_id not in set(member_team_ids):
-        return Decision(False, "bukan anggota tim")
+        return Decision(False, "bukan members tim")
     if item.scope == Scope.PRIVATE:
         if agent != AgentKind.PERSONAL:
             return Decision(False, "Team Agent tidak boleh membaca M1")
         if item.owner_id != user_id:
-            return Decision(False, "M1 milik anggota lain")
+            return Decision(False, "M1 milik members lain")
     return ALLOW
 
 

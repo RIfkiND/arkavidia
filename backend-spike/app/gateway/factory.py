@@ -60,7 +60,10 @@ def build_gateway(settings: Settings, pool: asyncpg.Pool,
         routes = {"free": _routes(p, "fake", None, None), "pro": _routes(p, "fake", None, None)}
     else:
         if not settings.llm_free_primary_model or not settings.llm_pro_primary_model:
-            raise RuntimeError("LLM_BACKEND=litellm butuh LLM_FREE_PRIMARY_MODEL dan LLM_PRO_PRIMARY_MODEL")
+            raise RuntimeError(
+                "LLM_BACKEND=litellm requires LLM_FREE_PRIMARY_MODEL "
+                "and LLM_PRO_PRIMARY_MODEL"
+            )
 
         def key(s):
             return s.get_secret_value() if s else None

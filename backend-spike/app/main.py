@@ -75,7 +75,7 @@ def create_app(settings: Settings | None = None,
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         rid = getattr(request.state, "request_id", None)
         errors = [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
-        return JSONResponse(problem(400, "Permintaan tidak valid", "Validasi gagal",
+        return JSONResponse(problem(400, "Invalid request", "Validasi gagal",
                                     "/problems/bad-request", rid, errors=errors),
                             status_code=400, media_type=PROBLEM)
 
@@ -83,7 +83,7 @@ def create_app(settings: Settings | None = None,
     async def unhandled(request: Request, exc: Exception) -> JSONResponse:
         rid = getattr(request.state, "request_id", None)
         log.exception("unhandled", error=str(exc))
-        return JSONResponse(problem(500, "Kesalahan internal", "Terjadi kesalahan tak terduga",
+        return JSONResponse(problem(500, "Internal server error", "Terjadi kesalahan tak terduga",
                                     "about:blank", rid), status_code=500, media_type=PROBLEM)
 
     for r in (health, auth, teams, messages, brain, passport, agents, checks, credits):

@@ -28,7 +28,7 @@ class LiteLLMProvider:
         try:
             import litellm
         except ImportError as exc:  # pragma: no cover
-            raise ProviderError("litellm belum terpasang: uv pip install -e '.[llm]'") from exc
+            raise ProviderError("litellm is not installed: uv pip install -e '.[llm]'") from exc
         try:
             resp = await litellm.acompletion(
                 model=model, messages=messages, temperature=temperature, max_tokens=max_tokens,

@@ -9,10 +9,11 @@
 - There was no OAuth initiation, callback code exchange, state validation, or
   Auth-to-application profile synchronization. These now live in
   `app/features/auth/{router,service,repository}.py`.
-- The application profile schema is correctly keyed by the Supabase Auth UUID.
-  The canonical migration has the Auth trigger and RLS policies. The separate
-  `supabase/migrations/Arkavidia.sql` export lacks those runtime objects and
-  must not be used alone for deployment; this is documented in `docs/auth.md`.
+- The application profile schema is keyed by the Supabase Auth UUID. The
+  deployed schema is `supabase/migrations/Arkavidia.sql`; team RBAC is applied
+  by the additive `20261130000000_team_rbac.sql` migration. The local canonical
+  migration is a separate offline baseline and must not be combined with the
+  deployed schema.
 - Several migrated feature modules imported deleted legacy modules (`app.auth`
   and `app.billing`), causing unit-test collection failures. Compatibility
   modules now re-export the new feature packages without duplicating logic.

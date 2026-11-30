@@ -21,9 +21,9 @@ class BKTParams:
         for name in ("p_init", "p_transit", "p_guess", "p_slip", "p_forget"):
             v = getattr(self, name)
             if not 0.0 < v < 1.0:
-                raise ValueError(f"{name} harus di (0, 1), dapat {v}")
+                raise ValueError(f"{name} must be in (0, 1); received {v}")
         if self.p_guess >= 0.5 or self.p_slip >= 0.5:
-            raise ValueError("p_guess dan p_slip harus < 0,5 agar model tidak degeneratif")
+            raise ValueError("p_guess and p_slip must be < 0.5 to avoid a degenerate model")
 
 
 DEFAULT_PARAMS = BKTParams()
@@ -42,7 +42,7 @@ def posterior(p: float, correct: bool, params: BKTParams = DEFAULT_PARAMS) -> fl
 
 def update(p: float, correct: bool, params: BKTParams = DEFAULT_PARAMS) -> float:
     if not 0.0 <= p <= 1.0:
-        raise ValueError("p harus di [0, 1]")
+        raise ValueError("p must be in [0, 1]")
     q = posterior(p, correct, params)
     nxt = q * (1 - params.p_forget) + (1 - q) * params.p_transit
     return min(max(nxt, 0.0), 1.0)

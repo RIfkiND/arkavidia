@@ -40,7 +40,7 @@ async def topup(team_id: UUID, body: TopupIn, user: CurrentUser, database: DB,
                 idempotency_key: Annotated[str | None, Header()] = None) -> dict:
     """Top-up SIMULASI. Tidak ada payment gateway di MVP."""
     if not idempotency_key:
-        raise BadRequest("Header Idempotency-Key wajib")
+        raise BadRequest("Idempotency-Key header is required")
     async with database.user_tx(user.claims) as conn:
         await require_lead(conn, team_id)
         await elevate(conn)

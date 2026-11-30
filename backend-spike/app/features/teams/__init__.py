@@ -1,4 +1,4 @@
-"""Fitur manajemen tim, anggota, undangan, dan profil pengguna."""
+"""Fitur manajemen tim, members, undangan, dan profil pengguna."""
 
 from app.features.teams.router import router
 

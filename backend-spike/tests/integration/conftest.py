@@ -48,7 +48,8 @@ async def database_url():
     # Arkavidia.sql is a reference/export schema, not a runnable migration.
     # Applying it together with the canonical migration duplicates types/tables.
     for f in [ROOT / "supabase/local/00_supabase_shim.sql",
-              ROOT / "supabase/migrations/20261125000000_init.sql"]:
+              ROOT / "supabase/migrations/20261125000000_init.sql",
+              ROOT / "supabase/migrations/20261130000000_team_rbac.sql"]:
         await conn.execute(f.read_text())
     await conn.close()
     yield url

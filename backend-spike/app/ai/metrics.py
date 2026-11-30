@@ -1,5 +1,5 @@
 """Metrik tim: coverage, bus factor eksak, Gini ternormalisasi, pairing eksak
-(blueprint 04 bagian 6). Dirancang untuk tim <= 6 anggota; di atas itu memakai greedy.
+(blueprint 04 bagian 6). Dirancang untuk tim <= 6 members; di atas itu memakai greedy.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def bus_factor(
     tau: float,
     loss_fraction: float = 0.5,
 ) -> int | None:
-    """Jumlah anggota paling sedikit yang, bila keluar, membuat >= loss_fraction KC kritis
+    """Jumlah members paling sedikit yang, bila keluar, membuat >= loss_fraction KC kritis
     tidak dipahami siapa pun. None bila tidak ada KC kritis. Eksak lewat enumerasi subset."""
     if not critical_kcs:
         return None
@@ -92,7 +92,7 @@ def suggest_pairs(
     tau: float,
     target: int = 2,
 ) -> list[Pair]:
-    """Maksimalkan f(S) = sum_k c_k * min(cov_k + delta_k(S), T); tiap anggota maks 1 pasangan."""
+    """Maksimalkan f(S) = sum_k c_k * min(cov_k + delta_k(S), T); tiap members maks 1 pasangan."""
     base = coverage(mastery, members, kcs, tau)
     base_value = _objective(base, criticality, [], target)
     members = sorted(members)

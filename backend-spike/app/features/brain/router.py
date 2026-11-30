@@ -116,5 +116,5 @@ async def patch_kc(kc_id: UUID, body: KCPatch, user: CurrentUser, database: DB) 
                  criticality = coalesce($3, criticality) where id = $1
                returning id, team_id, name, criticality""", kc_id, body.name, body.criticality)
         if row is None:
-            raise NotFound("KC tidak ditemukan")
+            raise NotFound("Knowledge component not found")
     return {"kc": dict(row)}

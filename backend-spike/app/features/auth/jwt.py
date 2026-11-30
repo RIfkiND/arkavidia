@@ -9,6 +9,7 @@ from uuid import UUID
 import jwt
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt.types import Options
 
 from app.config import Settings
 from app.errors import Unauthorized
@@ -25,10 +26,10 @@ class TokenVerifier:
         self._s = settings
         self._jwks = jwt.PyJWKClient(settings.supabase_jwks_url) if settings.supabase_jwks_url else None
         if self._jwks is None and settings.supabase_jwt_secret is None:
-            raise RuntimeError("Set SUPABASE_JWKS_URL atau SUPABASE_JWT_SECRET")
+            raise RuntimeError("Set SUPABASE_JWKS_URL or SUPABASE_JWT_SECRET")
 
     def verify(self, token: str) -> dict[str, Any]:
-        opts: dict[str, Any] = {"require": ["sub", "exp"]}
+        opts: Options = {"require": ["sub", "exp"]}
         try:
             if self._jwks is not None:
                 key = self._jwks.get_signing_key_from_jwt(token).key
@@ -39,9 +40,9 @@ class TokenVerifier:
             claims = jwt.decode(token, key, algorithms=algs, audience=self._s.supabase_jwt_audience,
                                 issuer=self._s.supabase_jwt_issuer, options=opts)
         except jwt.PyJWTError as exc:
-            raise Unauthorized(f"Token tidak valid: {exc}") from exc
+            raise Unauthorized(f"Invalid token: {exc}") from exc
         if claims.get("role") not in (None, "authenticated"):
-            raise Unauthorized("Hanya token pengguna terautentikasi yang diterima")
+            raise Unauthorized("Only authenticated user tokens are accepted")
         return claims
 
 
@@ -53,13 +54,13 @@ async def current_principal(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> Principal:
     if credentials is None or credentials.scheme.lower() != "bearer":
-        raise Unauthorized("Header Authorization: Bearer <token> wajib")
+        raise Unauthorized("Authorization header must be Bearer <token>")
     verifier: TokenVerifier = request.app.state.verifier
     claims = verifier.verify(credentials.credentials)
     try:
         uid = UUID(claims["sub"])
     except ValueError as exc:
-        raise Unauthorized("sub bukan UUID") from exc
+        raise Unauthorized("sub must be a UUID") from exc
     return Principal(uid, claims)
 
 

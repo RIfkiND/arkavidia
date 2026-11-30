@@ -12,7 +12,7 @@ from app.errors import NotFound
 class MessageRepository:
     async def require_member(self, conn: asyncpg.Connection, team_id: UUID) -> None:
         if not await conn.fetchval("select public.is_member($1)", team_id):
-            raise NotFound("Tim tidak ditemukan")
+            raise NotFound("Team not found")
 
     async def insert(
         self,
@@ -43,7 +43,7 @@ class MessageRepository:
             client_msg_id,
         )
         if duplicate is None:
-            raise RuntimeError("Pesan tidak dapat dibaca setelah konflik idempotensi")
+            raise RuntimeError("Message could not be read after the idempotency conflict")
         return self.to_message(duplicate), True
 
     async def pending_team_messages(self, conn: asyncpg.Connection, team_id: UUID) -> int:

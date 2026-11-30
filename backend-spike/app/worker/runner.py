@@ -64,7 +64,7 @@ class Worker:
         handler = self.handlers.get(job["kind"])
         try:
             if handler is None:
-                raise RuntimeError(f"handler tidak dikenal: {job['kind']}")
+                raise RuntimeError(f"Unknown handler: {job['kind']}")
             await handler(job["payload"])
         except Exception as exc:
             dead = job["attempts"] >= job["max_attempts"]

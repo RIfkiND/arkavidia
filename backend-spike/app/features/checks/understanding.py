@@ -1,5 +1,5 @@
 """Metrik pemahaman tim dari tabel mastery (dihitung dengan service_role, hanya agregat yang
-keluar: P(L) individu anggota lain tidak pernah dikembalikan)."""
+keluar: P(L) individu members lain tidak pernah dikembalikan)."""
 
 from __future__ import annotations
 

@@ -35,24 +35,32 @@ as `Authorization: Bearer <access-token>`.
 
 ## Endpoints
 
-- `GET /v1/auth/oauth/{provider}` starts OAuth and returns an authorization URL
-  plus a signed state value.
-- `GET /v1/auth/callback?code=...&state=...` exchanges the authorization code,
-  verifies the returned Supabase access token, idempotently synchronizes
-  `public.users`, and returns the access/refresh token pair.
+- `GET /v1/auth/oauth/{provider}` starts OAuth, sets short-lived HttpOnly
+  PKCE verifier and signed-state cookies, and returns an authorization URL.
+- Supabase redirects to `GET /v1/auth/callback?code=...&state=...`. Supabase
+  controls the callback's `state` parameter; the API validates its own signed
+  state cookie against the PKCE verifier cookie, then exchanges the
+  authorization code, verifies the returned Supabase access token, idempotently
+  synchronizes `public.users`, and returns the access/refresh token pair.
 - `GET /v1/auth/me` verifies the bearer token and returns the application
   profile. It is protected and is the recommended session verification probe.
 
 The callback returns tokens because this backend is the OAuth callback target.
-For a browser-only flow, prefer a frontend callback and keep refresh tokens in
-its secure storage rather than exposing them to unrelated clients.
+Keep the OAuth start and callback on the same host (`localhost` or `127.0.0.1`)
+so the browser sends the host-scoped PKCE cookie on callback. For a browser-only
+flow, prefer a frontend callback and keep refresh tokens in secure storage.
 
 ## Database alignment
 
-The canonical migration `supabase/migrations/20261125000000_init.sql` creates
-`public.users`, links its UUID to `auth.users` through the
-`on_auth_user_created` trigger, and applies RLS. The repository upsert is an
-idempotent fallback for deployments where the Auth trigger has not yet fired.
-`supabase/migrations/Arkavidia.sql` is an export/reference schema and is not the
-runnable migration for this API: it does not include the Auth trigger, RLS
-policies, or Supabase's `auth` schema.
+The deployed base schema is `supabase/migrations/Arkavidia.sql`. Apply the
+team RBAC extension after it:
+
+```text
+supabase/migrations/Arkavidia.sql
+supabase/migrations/20261130000000_team_rbac.sql
+```
+
+The repository upsert is idempotent and keeps `public.users` linked to the
+Supabase Auth UUID. The local canonical migration remains available for the
+existing offline integration harness, but it must not be applied together with
+`Arkavidia.sql` on the same database.

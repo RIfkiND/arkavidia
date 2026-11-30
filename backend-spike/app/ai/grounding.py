@@ -1,7 +1,7 @@
 """Verifier grounding deterministik (blueprint 04 bagian 1).
 
 Setiap field konten harus didukung kutipan verbatim (setelah normalisasi) dari pesan yang
-ada di batch. Field tanpa bukti dibuang. Kandidat ditolak bila field wajib hilang.
+ada di batch. Field tanpa bukti dibuang. Kandidat ditolak bila field is required hilang.
 """
 
 from __future__ import annotations
@@ -70,6 +70,6 @@ def verify_grounding(
             candidate=grounded,
             dropped_fields=dropped,
             valid=False,
-            reason=f"field wajib tanpa bukti: {', '.join(missing)}",
+            reason=f"field is required tanpa bukti: {', '.join(missing)}",
         )
     return GroundedCandidate(candidate=grounded, dropped_fields=dropped, valid=True)

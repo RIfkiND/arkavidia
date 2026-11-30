@@ -92,12 +92,12 @@ class DbMeter:
             await conn.execute("set local role service_role")
             price = await latest_price(conn, provider, model)
             if price is None:
-                raise InsufficientCredit(f"Tabel harga belum memuat {provider}/{model}")
+                raise InsufficientCredit(f"Pricing table does not contain {provider}/{model}")
             amount = hold_amount_idr(price, est_tokens_in, max_tokens_out)
             await conn.execute("select 1 from teams where id = $1 for update", team.team_id)
             bal = await balance(conn, team.team_id)
             if bal < amount:
-                raise InsufficientCredit(f"Saldo Rp{bal} < tahanan Rp{amount}",
+                raise InsufficientCredit(f"Balance Rp{bal} < hold Rp{amount}",
                                          balance_idr=bal, hold_idr=amount)
             hold_id = uuid4()
             await conn.execute(

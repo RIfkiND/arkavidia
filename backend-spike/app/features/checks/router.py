@@ -39,7 +39,7 @@ async def next_check(team_id: UUID, user: CurrentUser, database: DB, cfg: CFG) -
         await require_member(conn, team_id)
         if not await conn.fetchval("select consent_explainback from users where id = $1",
                                    user.user_id):
-            raise PolicyDenied("Persetujuan explain-back belum diberikan (PATCH /v1/me)")
+            raise PolicyDenied("Explain-back consent has not been granted (PATCH /v1/me)")
         done = await conn.fetchval(
             "select count(*) from check_attempts where user_id = $1 and team_id = $2 "
             "and created_at >= $3", user.user_id, team_id, now - timedelta(days=7))
@@ -89,14 +89,14 @@ async def next_check(team_id: UUID, user: CurrentUser, database: DB, cfg: CFG) -
 async def answer_check(question_id: UUID, body: AnswerIn, user: CurrentUser, database: DB,
                        idempotency_key: Annotated[str | None, Header()] = None) -> dict:
     if not idempotency_key:
-        raise BadRequest("Header Idempotency-Key wajib")
+        raise BadRequest("Idempotency-Key header is required")
     async with database.user_tx(user.claims) as conn:
         q = await conn.fetchrow("select id, team_id from questions where id = $1", question_id)
         if q is None:
-            raise NotFound("Soal tidak ditemukan")
+            raise NotFound("Question not found")
         if not await conn.fetchval("select consent_explainback from users where id = $1",
                                    user.user_id):
-            raise PolicyDenied("Persetujuan explain-back belum diberikan")
+            raise PolicyDenied("Explain-back consent has not been granted")
         row = await conn.fetchrow(
             """insert into check_attempts (team_id, user_id, question_id, client_key, answer,
                  ai_assisted) values ($1,$2,$3,$4,$5,$6)
@@ -122,7 +122,7 @@ async def get_attempt(attempt_id: UUID, user: CurrentUser, database: DB) -> dict
                from check_attempts a left join peer_requests p on p.attempt_id = a.id
                where a.id = $1""", attempt_id)
         if r is None or r["user_id"] != user.user_id:
-            raise NotFound("Attempt tidak ditemukan")
+            raise NotFound("Attempt not found")
     # Nilai tidak ditampilkan sebagai angka kepada pengguna (bukan nilai akademis).
     verdict = None if r["final_grade"] is None else ("paham" if r["final_grade"] == 2 else "belum")
     return {"status": r["status"], "verdict": verdict, "feedback": r["feedback"],
@@ -147,9 +147,9 @@ async def peer_grade(request_id: UUID, body: PeerGradeIn, user: CurrentUser, dat
         pr = await conn.fetchrow("select * from peer_requests where id = $1 and explainer_id = $2 "
                                  "for update", request_id, user.user_id)
         if pr is None:
-            raise NotFound("Permintaan tidak ditemukan")
+            raise NotFound("Request not found")
         if pr["status"] != "open":
-            raise Conflict("Sudah dinilai")
+            raise Conflict("Already graded")
         await conn.execute(
             """update check_attempts set human_grade = $2, final_grade = $2, graded_by = 'peer',
                  status = 'peer_graded', graded_at = now() where id = $1""",

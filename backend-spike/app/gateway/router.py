@@ -85,20 +85,20 @@ class Gateway:
     def check_data_rule(team: TeamContext, labels: DataLabels) -> None:
         """Tier Free memakai kuota gratis provider (Unpaid Services): M1 dan PII dilarang."""
         if team.tier == "free" and (labels.has_private or labels.has_pii):
-            raise PolicyDenied("Tier Free tidak boleh mengirim memori pribadi atau PII ke provider")
+            raise PolicyDenied("The Free tier cannot send private memories or PII to the provider")
 
     async def _check_quota(self, team: TeamContext) -> None:
         if team.team_id is None:
             return
         used, quota = await self._recorder.tokens_used_today(team.team_id)
         if used >= quota:
-            raise QuotaExceeded(f"Kuota token harian tim habis ({used}/{quota})")
+            raise QuotaExceeded(f"The team daily token quota is exhausted ({used}/{quota})")
 
     def _routes_for(self, team: TeamContext, task: str) -> Sequence[Route]:
         tier_routes = self._routes.get(team.tier) or self._routes.get("free") or {}
         routes = tier_routes.get(task) or tier_routes.get("default") or ()
         if not routes:
-            raise AIUnavailable(f"Tidak ada rute model untuk tugas '{task}'")
+            raise AIUnavailable(f"No model route is configured for task '{task}'")
         return routes
 
     # ───────── panggilan ─────────
@@ -185,7 +185,7 @@ class Gateway:
                                      "\nKembalikan ulang HANYA JSON yang valid."}]
                         continue
                     raise InvalidAIOutput(last_error) from exc
-        raise AIUnavailable(f"Semua provider gagal untuk '{task}': {last_error}")
+        raise AIUnavailable(f"All providers failed for '{task}': {last_error}")
 
     async def samples(self, task: str, prompt: RenderedPrompt, out: type[T], k: int, *,
                       team: TeamContext, labels: DataLabels = NO_LABELS,
@@ -202,7 +202,7 @@ class Gateway:
         try:
             vectors = await self.embedder.embed(texts)
         except ProviderError as exc:
-            raise AIUnavailable(f"Embedding gagal: {exc}") from exc
+            raise AIUnavailable(f"Embedding failed: {exc}") from exc
         for v in vectors:
             if len(v) != self.embedder.dim:
                 raise InvalidAIOutput(f"Dimensi embedding {len(v)} != {self.embedder.dim}")

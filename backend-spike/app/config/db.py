@@ -37,7 +37,7 @@ class Database:
 
     def _require(self) -> asyncpg.Pool:
         if self.pool is None:
-            raise RuntimeError("Database belum terhubung")
+            raise RuntimeError("Database is not connected")
         return self.pool
 
     @asynccontextmanager
@@ -63,8 +63,8 @@ class Database:
 
 
 async def elevate(conn: asyncpg.Connection) -> None:
-    """Naikkan ke service_role di transaksi yang sama, SETELAH otorisasi di bawah RLS selesai.
-    Dipakai agar perubahan state + outbox/jobs tetap atomik."""
+    """Elevate to service_role di transaksi yang sama, SETELAH otorisasi di bawah RLS selesai.
+    Used so that perubahan state + outbox/jobs tetap atomik."""
     await conn.execute("set local role service_role")
 
 

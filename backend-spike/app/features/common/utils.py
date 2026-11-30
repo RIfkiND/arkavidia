@@ -17,20 +17,20 @@ from app.gateway.base import TeamContext
 async def require_member(conn: asyncpg.Connection, team_id: UUID) -> None:
     """Dipanggil di bawah RLS. 404 (bukan 403) agar keberadaan tim lain tidak bocor."""
     if not await conn.fetchval("select public.is_member($1)", team_id):
-        raise NotFound("Tim tidak ditemukan")
+        raise NotFound("Team not found")
 
 
 async def require_lead(conn: asyncpg.Connection, team_id: UUID) -> None:
     await require_member(conn, team_id)
     if not await conn.fetchval("select public.is_lead($1)", team_id):
-        raise PolicyDenied("Hanya lead tim")
+        raise PolicyDenied("Only the team lead can perform this action")
 
 
 async def team_context(conn: asyncpg.Connection, team_id: UUID,
                        user_id: UUID | None) -> TeamContext:
     tier = await conn.fetchval("select tier::text from teams where id = $1", team_id)
     if tier is None:
-        raise NotFound("Tim tidak ditemukan")
+        raise NotFound("Team not found")
     return TeamContext(team_id, tier, user_id)
 
 
@@ -81,7 +81,7 @@ def decode_cursor(cursor: str | None) -> tuple[datetime, UUID] | None:
         ts, rid = json.loads(base64.urlsafe_b64decode(cursor.encode()))
         return datetime.fromisoformat(ts), UUID(rid)
     except (ValueError, TypeError) as exc:
-        raise BadRequest("cursor tidak valid") from exc
+        raise BadRequest("Invalid cursor") from exc
 
 
 def week_ago(now: datetime) -> datetime:

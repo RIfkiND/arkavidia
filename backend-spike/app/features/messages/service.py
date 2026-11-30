@@ -139,12 +139,12 @@ class MessageService:
             token = websocket.query_params.get("access_token")
             authorization = f"Bearer {token}" if token else None
         if not authorization or not authorization.lower().startswith("bearer "):
-            raise Unauthorized("WebSocket membutuhkan Authorization: Bearer <token>")
+            raise Unauthorized("WebSocket requires Authorization: Bearer <token>")
         try:
             claims = websocket.app.state.verifier.verify(authorization.split(" ", 1)[1].strip())
             return Principal(UUID(claims["sub"]), claims)
         except (KeyError, ValueError) as exc:
-            raise Unauthorized("Token WebSocket tidak valid") from exc
+            raise Unauthorized("Invalid WebSocket token") from exc
 
     async def run_socket(self, websocket: WebSocket, team_id: UUID, room: Room) -> None:
         await websocket.accept()
@@ -159,7 +159,7 @@ class MessageService:
                 await websocket.close(code=1008)
                 return
             except Exception:
-                await websocket.send_json({"type": "error", "detail": "Koneksi tidak dapat diautentikasi"})
+                await websocket.send_json({"type": "error", "detail": "WebSocket authentication failed"})
                 await websocket.close(code=1011)
                 return
 
@@ -170,13 +170,13 @@ class MessageService:
             while True:
                 payload = await websocket.receive_json()
                 if not isinstance(payload, dict):
-                    raise BadRequest("Payload pesan harus berupa object JSON")
+                    raise BadRequest("Message payload must be a JSON object")
                 body = payload.get("body")
                 client_msg_id = payload.get("client_msg_id")
                 if not isinstance(body, str) or not 1 <= len(body) <= 8000:
-                    raise BadRequest("body harus berisi 1 sampai 8000 karakter")
+                    raise BadRequest("body must contain 1 to 8000 characters")
                 if not isinstance(client_msg_id, str) or not 1 <= len(client_msg_id) <= 100:
-                    raise BadRequest("client_msg_id harus berisi 1 sampai 100 karakter")
+                    raise BadRequest("client_msg_id must contain 1 to 100 characters")
                 message, duplicate = await self.send(
                     team_id=team_id,
                     user=user,
@@ -193,7 +193,7 @@ class MessageService:
         except AppError as exc:
             await websocket.send_json({"type": "error", "detail": exc.detail})
         except Exception:
-            await websocket.send_json({"type": "error", "detail": "Pesan tidak dapat diproses"})
+            await websocket.send_json({"type": "error", "detail": "Message could not be processed"})
         finally:
             if peer is not None:
                 await self.hub.disconnect(team_id, peer)

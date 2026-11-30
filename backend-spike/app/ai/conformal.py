@@ -27,7 +27,7 @@ class SampleSummary:
 def summarize(grades: Sequence[int]) -> SampleSummary:
     """Modus sampel (seri -> nilai terendah, konservatif) dan s = 1 - frekuensi_modus/k."""
     if not grades:
-        raise ValueError("butuh minimal satu sampel")
+        raise ValueError("At least one sample is required")
     counts = Counter(grades)
     top = max(counts.values())
     mode = min(g for g, c in counts.items() if c == top)
@@ -53,7 +53,7 @@ def conformal_lambda(
 ) -> float | None:
     """lambda_hat terbesar yang memenuhi batas CRC; None = selalu abstain."""
     if not 0 < alpha < 1:
-        raise ValueError("alpha harus di (0, 1)")
+        raise ValueError("alpha must be in (0, 1)")
     n = len(calibration)
     if n == 0:
         return None

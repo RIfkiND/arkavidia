@@ -12,6 +12,7 @@ services:
     volumes:
       - ./supabase/local/00_supabase_shim.sql:/docker-entrypoint-initdb.d/00_shim.sql:ro
       - ./supabase/migrations/20261125000000_init.sql:/docker-entrypoint-initdb.d/10_init.sql:ro
+      - ./supabase/migrations/20261130000000_team_rbac.sql:/docker-entrypoint-initdb.d/20_team_rbac.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d bersama"]
       interval: 3s

@@ -26,7 +26,7 @@ class PreviewIn(BaseModel):
     @model_validator(mode="after")
     def _one(self) -> PreviewIn:
         if (self.source_item_id is None) == (self.text is None):
-            raise ValueError("isi tepat satu: source_item_id atau text")
+            raise ValueError("Provide exactly one: source_item_id or text")
         return self
 
 
@@ -38,7 +38,7 @@ class ShareIn(BaseModel):
 
 
 async def _names(conn, team_id: UUID) -> list[str]:
-    # Nama anggota tim sendiri tidak disamarkan; daftar kontak eksternal belum ada di MVP.
+    # Nama members tim sendiri tidak disamarkan; daftar kontak eksternal belum ada di MVP.
     return []
 
 
@@ -52,7 +52,7 @@ async def preview(body: PreviewIn, user: CurrentUser, database: DB) -> dict:
                 "select type, content, owner_id, scope from memory_items where id = $1",
                 body.source_item_id)
             if row is None or row["owner_id"] != user.user_id or row["scope"] != "private":
-                raise NotFound("Catatan pribadi tidak ditemukan")
+                raise NotFound("Private note not found")
             text = item_text(row["content"], row["type"])
         spans = pii.scan(text or "", await _names(conn, body.team_id))
     return {"masked_text": pii.mask(text or "", spans),
@@ -70,17 +70,17 @@ async def share(body: ShareIn, user: CurrentUser, database: DB) -> dict:
                 "select exists(select 1 from memory_items where id = $1 and owner_id = $2)",
                 body.source_item_id, user.user_id)
             if not ok:
-                raise NotFound("Catatan sumber tidak ditemukan")
+                raise NotFound("Source note not found")
         await elevate(conn)
         if remaining:
             await audit(conn, team_id=body.team_id, actor=user.user_id, agent="user",
                         action="passport.share", object_type="memory_item",
-                        object_id=body.source_item_id, allowed=False, reason="PII tersisa")
-            raise PolicyDenied("Masih ada PII yang belum disamarkan",
+                        object_id=body.source_item_id, allowed=False, reason="PII remains")
+            raise PolicyDenied("PII remains that has not been masked",
                                spans=[{"start": s.start, "end": s.end, "kind": s.kind}
                                       for s in remaining])
         if not body.masked_text.strip():
-            raise BadRequest("Teks kosong")
+            raise BadRequest("Text cannot be empty")
         shared_id = await conn.fetchval(
             """insert into memory_items (team_id, type, content, owner_id, scope, status, recorded_at)
                values ($1, 'note', $2, $3, 'team', 'proposed', now()) returning id""",

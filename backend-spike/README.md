@@ -39,7 +39,7 @@ python -m app.worker                           # terminal kedua: worker AI
 
 Dengan `LLM_BACKEND=fake` semuanya berjalan tanpa API key dan tanpa internet. Provider palsu memakai heuristik deterministik, jadi kualitas jawabannya **bukan** ukuran kualitas AI.
 
-Ke Supabase cloud: jalankan hanya migrasi kanonik `supabase/migrations/20261125000000_init.sql` (mis. `supabase db push`), isi `DATABASE_URL`, Supabase OAuth/JWT variables seperti di `docs/auth.md`, lalu set `LLM_BACKEND=litellm` beserta nama model dan kunci API. `Arkavidia.sql` adalah export/reference, bukan migrasi runtime lengkap.
+Ke Supabase cloud: gunakan `supabase/migrations/Arkavidia.sql` sebagai deployed base schema lalu terapkan `supabase/migrations/20261130000000_team_rbac.sql`, isi `DATABASE_URL`, Supabase OAuth/JWT variables seperti di `docs/auth.md`, lalu set `LLM_BACKEND=litellm` beserta nama model dan kunci API. Jangan menerapkan `Arkavidia.sql` dan `20261125000000_init.sql` pada database yang sama karena keduanya mendefinisikan objek dasar yang tumpang tindih.
 
 ## Tes
 

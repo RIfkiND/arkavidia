@@ -1,4 +1,4 @@
-"""Konfigurasi dari variabel lingkungan (lihat .env.example). Tidak ada rahasia di kode."""
+"""Configuration from environment variables (lihat .env.example). No secrets are stored in code."""
 
 from __future__ import annotations
 

@@ -1,3 +1,8 @@
+-- Required extensions for gen_random_uuid() and vector(768).
+-- Run this script with a database role allowed to create extensions.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS vector;
+
 CREATE TYPE "member_role" AS ENUM (
   'member',
   'lead'
